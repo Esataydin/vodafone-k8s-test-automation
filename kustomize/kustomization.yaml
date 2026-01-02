@@ -1,0 +1,6 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Deploy the complete Vodafone test application stack for aws-eks test environment
+resources:
+  - app-vt/env/aws-eks/test

@@ -1,0 +1,47 @@
+{
+  "test_suite": "Vodafone Careers Test Suite",
+  "test_cases": [
+    {
+      "id": "test_01",
+      "name": "test_vodafone_careers_homepage_loads",
+      "description": "Visit https://careers.vodafone.com/ and check if the Vodafone Careers home page is opened or not",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "id": "test_02",
+      "name": "test_our_teams_menu_and_sections",
+      "description": "Select 'Our Teams' menu in navigation bar, and verify that the Teams page loads with its key sections",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "id": "test_03",
+      "name": "test_filter_jobs_istanbul_fixed_crm",
+      "description": "Go to jobs URL, filter jobs by Location - Istanbul, Turkey and department Fixed CRM Engineering",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "id": "test_04",
+      "name": "test_verify_filtered_jobs_details",
+      "description": "Check that all jobs in the list contain Department 'Fixed CRM Engineering' and Location 'Istanbul, Turkey'",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "id": "test_05",
+      "name": "test_click_devops_service_engineer_job",
+      "description": "Find and click on 'DevOps Service Engineer Fixed CRM' job title and verify redirect to job details page",
+      "enabled": true,
+      "priority": 2
+    },
+    {
+      "id": "test_06",
+      "name": "test_click_apply_button",
+      "description": "Click 'Apply' button and check that this action redirects us to the Vodafone Application form page",
+      "enabled": true,
+      "priority": 2
+    }
+  ]
+}

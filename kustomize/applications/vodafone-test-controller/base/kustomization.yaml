@@ -1,0 +1,95 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+- ../../../default-manifests/deployment
+- ../../../default-manifests/service
+
+patches:
+  - target:
+      kind: Deployment
+    options:
+      allowNameChange: true
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: test-controller
+        labels:
+          app.kubernetes.io/name: test-controller
+          component: controller
+      spec:
+        replicas: 1
+        selector:
+          matchLabels:
+            app.kubernetes.io/name: test-controller
+        template:
+          metadata:
+            labels:
+              app.kubernetes.io/name: test-controller
+              component: controller
+          spec:
+            containers:
+            - name: app
+              image: image
+              env:
+                - name: CHROME_NODE_SERVICE
+                  value: "chrome-node-service"
+                - name: CHROME_NODE_PORT
+                  value: "5001"
+                - name: PYTHONUNBUFFERED
+                  value: "1"
+              ports:
+              - containerPort: 5000
+                name: http
+                protocol: TCP
+              volumeMounts:
+              - name: test-definitions
+                mountPath: /app/tests
+                readOnly: true
+              resources:
+                requests:
+                  memory: "256Mi"
+                  cpu: "250m"
+                limits:
+                  memory: "512Mi"
+                  cpu: "500m"
+              readinessProbe:
+                httpGet:
+                  path: /health
+                  port: 5000
+                initialDelaySeconds: 5
+                periodSeconds: 10
+                timeoutSeconds: 5
+              livenessProbe:
+                httpGet:
+                  path: /health
+                  port: 5000
+                initialDelaySeconds: 10
+                periodSeconds: 30
+                timeoutSeconds: 5
+            volumes:
+            - name: test-definitions
+              configMap:
+                name: test-definitions
+  - target:
+      kind: Service
+    options:
+      allowNameChange: true
+    patch: |-
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: test-controller-service
+        labels:
+          app.kubernetes.io/name: test-controller
+      spec:
+        type: LoadBalancer
+        selector:
+          app.kubernetes.io/name: test-controller
+        ports:
+        - name: http
+          port: 5000
+          targetPort: 5000
+          protocol: TCP
+        $patch: replace

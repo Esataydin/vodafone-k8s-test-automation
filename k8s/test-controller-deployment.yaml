@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-controller
+  namespace: vodafone-tests
+  labels:
+    app: test-controller
+    component: controller
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: test-controller
+  template:
+    metadata:
+      labels:
+        app: test-controller
+        component: controller
+    spec:
+      containers:
+      - name: test-controller
+        image: aesat/vodafone-test-controller:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 5000
+          name: http
+          protocol: TCP
+        env:
+        - name: CHROME_NODE_SERVICE
+          value: "chrome-node-service"
+        - name: CHROME_NODE_PORT
+          value: "5001"
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        volumeMounts:
+        - name: test-definitions
+          mountPath: /app/tests
+          readOnly: true
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 10
+          periodSeconds: 30
+          timeoutSeconds: 5
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 5
+      volumes:
+      - name: test-definitions
+        configMap:
+          name: test-definitions
+      restartPolicy: Always
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: test-controller-service
+  namespace: vodafone-tests
+  labels:
+    app: test-controller
+spec:
+  type: LoadBalancer
+  selector:
+    app: test-controller
+  ports:
+  - name: http
+    port: 5000
+    targetPort: 5000
+    protocol: TCP

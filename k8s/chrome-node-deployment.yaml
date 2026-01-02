@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chrome-node
+  namespace: vodafone-tests
+  labels:
+    app: chrome-node
+    component: executor
+spec:
+  replicas: 1  # This will be dynamically adjusted by deploy.py (1-5)
+  selector:
+    matchLabels:
+      app: chrome-node
+  template:
+    metadata:
+      labels:
+        app: chrome-node
+        component: executor
+    spec:
+      containers:
+      - name: chrome-node
+        image: aesat/vodafone-chrome-node:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 5001
+          name: http
+          protocol: TCP
+        - containerPort: 4444
+          name: selenium
+          protocol: TCP
+        env:
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        - name: SE_NODE_MAX_SESSIONS
+          value: "1"
+        - name: SE_NODE_SESSION_TIMEOUT
+          value: "300"
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "500m"
+          limits:
+            memory: "2Gi"
+            cpu: "1000m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5001
+          initialDelaySeconds: 30
+          periodSeconds: 30
+          timeoutSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5001
+          initialDelaySeconds: 20
+          periodSeconds: 10
+          timeoutSeconds: 10
+        securityContext:
+          # Allow Chrome to run in container
+          privileged: false
+          capabilities:
+            add:
+            - SYS_ADMIN
+      restartPolicy: Always
